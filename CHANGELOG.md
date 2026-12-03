@@ -78,6 +78,13 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
 
 ## Product-API
 
+### OA-3031 — 2026-12-02
+
+- **Contrato / Contract:**
+  - `POST /cm/v2/appointments`: nuevo campo opcional `customer.taxIdentification` (string, nullable, máximo 20 caracteres; se eliminan espacios al inicio y al final). Si se omite no se modifica el dato registrado; una cadena vacía o solo con espacios elimina el valor registrado. / New optional field `customer.taxIdentification` (string, nullable, maximum 20 characters; leading and trailing spaces are removed). If omitted the stored value is not changed; an empty or whitespace-only string removes the stored value.
+  - `POST /cm/v2/appointments`: se documenta la respuesta `403`. / `POST /cm/v2/appointments`: the `403` response is now documented.
+- **Ejemplos / Examples:** nuevo ejemplo `with_tax_identification`. / New example `with_tax_identification`.
+
 ### 4.0.0
 
 - **info:** la descripción enlaza a la guía de integraciones (https://oaintegrationdocs.clearmechanic.com/#/es/overview). / The description links to the integrations guide.
