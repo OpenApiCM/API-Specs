@@ -144,7 +144,7 @@ paths:
                       "model": "Acadia",
                       "year": "2025"
                     },
-                    "startDate": "2026-12-03T16:00:00Z",
+                    "startDate": "2026-12-03T16:00:00",
                     "duration": 60,
                     "serviceAdvisorExternalId": "123",
                     "customReasons": [
