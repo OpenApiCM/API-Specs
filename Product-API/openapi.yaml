@@ -63,7 +63,7 @@ paths:
                       "year": "2025",
                       "color": "Silver"
                     },
-                    "startDate": "2026-03-05T10:00:00Z",
+                    "startDate": "2026-03-05T10:00:00",
                     "duration": 60,
                     "serviceAdvisorId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                     "serviceAdvisorExternalId": "Advisor1",
@@ -102,7 +102,7 @@ paths:
                       "year": "2025",
                       "color": "Silver"
                     },
-                    "startDate": "2026-03-05T10:00:00Z",
+                    "startDate": "2026-03-05T10:00:00",
                     "duration": 60,
                     "serviceAdvisorId": "e93b8ccb-77bd-461e-b3d8-a65941c7076c",
                     "serviceAdvisorExternalId": "Tec1",
@@ -9740,7 +9740,7 @@ components:
           type: integer
           format: int32
         startDate:
-          description: Fecha y hora programada para el inicio. / Scheduled start date and time.
+          description: Fecha y hora programada para el inicio con la zona horaria del taller. / Scheduled start date and time with respect to the workshop timezone.
           type: string
           format: date-time
         deliveryDate:
