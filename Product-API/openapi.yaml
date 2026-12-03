@@ -127,6 +127,33 @@ paths:
                       }
                     ]
                   }
+              with_tax_identification:
+                summary: Con identificación fiscal del cliente / Including customer tax identification
+                value:
+                  {
+                    "customer": {
+                      "firstName": "Gabriela",
+                      "lastName": "García Garza",
+                      "mobile": "5551234567",
+                      "email": "gabriela.garcia@example.com",
+                      "taxIdentification": "GAGG900514KJ3"
+                    },
+                    "vehicle": {
+                      "vin": "1GKKNPLS4RZ214587",
+                      "brand": "GMC",
+                      "model": "Acadia",
+                      "year": "2025"
+                    },
+                    "startDate": "2026-12-03T16:00:00Z",
+                    "duration": 60,
+                    "serviceAdvisorExternalId": "123",
+                    "customReasons": [
+                      {
+                        "customReasonExternalId": "10",
+                        "customReasonDetailId": null
+                      }
+                    ]
+                  }
             schema:
               $ref: '#/components/schemas/PostAppointmentsV2RequestBody'
       responses:
@@ -140,6 +167,8 @@ paths:
           $ref: '#/components/responses/400'
         '401':
           $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
         '422':
@@ -9815,6 +9844,12 @@ components:
           description: Correo electrónico de contacto. / Contact email address.
           type: string
           format: email
+        taxIdentification:
+          description: Número de identificación fiscal del cliente final (máximo 20 caracteres después de quitar espacios al inicio y al final). Opcional. Si se omite no se modifica; una cadena vacía o solo con espacios elimina el valor registrado. / Final customer tax identification number (maximum 20 characters after removing leading and trailing spaces). Optional. If omitted it is not changed; an empty or whitespace-only string removes the stored value.
+          type: string
+          nullable: true
+          maxLength: 20
+          example: GAGG900514KJ3
     AppointmentVehicleRequest:
       type: object
       description: >-
