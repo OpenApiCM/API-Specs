@@ -154,6 +154,35 @@ paths:
                       }
                     ]
                   }
+              with_mobility_option_external_id:
+                summary: Con opción de movilidad por externalId / Using mobility option externalId
+                value:
+                  {
+                    "customer": {
+                      "firstName": "Gabriela",
+                      "lastName": "García Garza",
+                      "mobile": "5551234567",
+                      "email": "gabriela.garcia@example.com"
+                    },
+                    "vehicle": {
+                      "vin": "1GKKNPLS4RZ214587",
+                      "licensePlate": "PAS1952",
+                      "brand": "GMC",
+                      "model": "Acadia",
+                      "year": "2025",
+                      "color": "Silver"
+                    },
+                    "startDate": "2026-12-03T16:00:00",
+                    "duration": 60,
+                    "serviceAdvisorId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "userWhoScheduleId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "mobilityOptionExternalId": "GM-LOANER",
+                    "appointmentReasons": [
+                      {
+                        "appointmentReason": "Mantenimiento de 20,000 Km"
+                      }
+                    ]
+                  }
             schema:
               $ref: '#/components/schemas/PostAppointmentsV2RequestBody'
       responses:
@@ -9808,8 +9837,15 @@ components:
           description: Define si el cliente requiere servicio de Valet. / Defines if the customer requires Valet service.
           type: boolean
         mobilityOptionId:
-          description: Identificador de la opción de movilidad elegida. / Identifier for the chosen mobility option.
+          description: Identificador de la opción de movilidad elegida. Si se incluyen mobilityOptionId y mobilityOptionExternalId, tomará precedencia mobilityOptionId. / Identifier for the chosen mobility option. If both mobilityOptionId and mobilityOptionExternalId are included, mobilityOptionId takes precedence.
           type: integer
+        mobilityOptionExternalId:
+          description: Identificador externo de la opción de movilidad elegida; debe ser el valor externalId de GET /cm/mobilityOptions. Si el taller no tiene configurado ese identificador, se responde con error 400. / External identifier of the chosen mobility option; must be the externalId value from GET /cm/mobilityOptions. If the workshop does not have this identifier configured, a 400 error is returned.
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 50
+          example: "GM-LOANER"
       oneOf:
         - required: [appointmentReasons]
           properties:

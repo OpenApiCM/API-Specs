@@ -78,6 +78,14 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
 
 ## Product-API
 
+### OA-3036 — 2026-12-07
+
+- **Contrato / Contract:**
+  - `POST /cm/v2/appointments`: nuevo campo opcional `mobilityOptionExternalId` (string, mínimo 1 y máximo 50 caracteres; se eliminan espacios al inicio y al final; `null` equivale a no enviarlo). Su valor es el `externalId` de `GET /cm/mobilityOptions`. Si se envían `mobilityOptionId` y `mobilityOptionExternalId`, `mobilityOptionId` tiene precedencia. / New optional field `mobilityOptionExternalId` (string, minimum 1 and maximum 50 characters; leading and trailing spaces are removed; `null` is treated as not sent). Its value is the `externalId` from `GET /cm/mobilityOptions`. If both `mobilityOptionId` and `mobilityOptionExternalId` are sent, `mobilityOptionId` takes precedence.
+  - `POST /cm/v2/appointments`: `mobilityOptionId` documenta la regla de precedencia. / `mobilityOptionId` documents the precedence rule.
+  - Respuesta `201` sin cambios. Cambio no disruptivo. / `201` response unchanged. Non-breaking change.
+- **Ejemplos / Examples:** nuevo ejemplo `with_mobility_option_external_id`. / New example `with_mobility_option_external_id`.
+
 ### OA-3031 — 2026-12-02
 
 - **Contrato / Contract:**
