@@ -1214,33 +1214,59 @@ paths:
     get:
       tags:
         - Appointments
-      summary: Obtiene las opciones de movilidad / Gets the mobility options.
-      description: Retorna el listado de opciones de movilidad disponibles para un taller (workshop) determinado. / Returns the complete list of available mobility options of a dealership.
+      summary: Obtiene las opciones de movilidad de un taller. / Gets the mobility options of a workshop.
+      description: >-
+        Español. Retorna el listado completo de opciones de movilidad configuradas para el taller o agencia indicado en `workshopId`.
+        Cada opción incluye `externalId`, el identificador de la opción en el catálogo externo del fabricante (OEM) con el que se mapea la opción de movilidad de la agencia;
+        es `null` cuando la opción no tiene un mapeo configurado. La respuesta no está paginada: siempre se devuelven todas las opciones. Si el taller no tiene opciones configuradas se responde `200` con `data` vacío (`[]`).
+        El parámetro `workshopId` es obligatorio y debe ser un GUID válido; si falta, está vacío o no es un GUID válido se responde `400`.
+        Requiere un token Bearer (JWT) en el encabezado `Authorization`.
+        / English. Returns the complete list of mobility options configured for the workshop or dealership given in `workshopId`.
+        Each option includes `externalId`, the identifier of the option in the external OEM catalog that the dealership mobility option is mapped to (for example, the GM OSS catalog);
+        it is `null` when the option has no mapping configured. The response is not paginated: all options are always returned. If the workshop has no configured options the response is `200` with an empty `data` array (`[]`).
+        The `workshopId` parameter is required and must be a valid GUID; if it is missing, empty or not a valid GUID the response is `400`.
+        Requires a Bearer token (JWT) in the `Authorization` header.
       operationId: getMobilityOptions
+      security:
+        - Authorization: []
       parameters:
         - $ref: '#/components/parameters/WorkshopIdQuery'
       responses:
         '200':
-          description: Listado de opciones de movilidad obtenido correctamente. / Mobility options list.
+          description: Listado de opciones de movilidad obtenido correctamente. / Mobility options list retrieved successfully.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MobilityOptionsResponse'
-              example:
-                success: true
-                message: null
-                data:
-                  - mobilityOptionId: -1
-                    title: "No se requiere movilidad"
-                    description: null
-                  - mobilityOptionId: 9
-                    title: "Uber/DiDi"
-                    description: "Descuento de 30% en la plataforma"
-                  - mobilityOptionId: 10
-                    title: "Valet"
-                    description: "Servicio de puerta a puerta"
+              examples:
+                withExternalId:
+                  summary: Opciones con y sin identificador externo / Options with and without external identifier
+                  value:
+                    success: true
+                    message: null
+                    data:
+                      - mobilityOptionId: 9
+                        title: "Servicio de Valet"
+                        description: "Servicio de puerta a puerta"
+                        externalId: "GM-VALET"
+                      - mobilityOptionId: 10
+                        title: "Espera en agencia"
+                        description: null
+                        externalId: null
+                emptyList:
+                  summary: Taller sin opciones de movilidad / Workshop without mobility options
+                  value:
+                    success: true
+                    message: null
+                    data: []
         "400":
           $ref: '#/components/responses/400'
+        "401":
+          $ref: '#/components/responses/401'
+        "403":
+          $ref: '#/components/responses/403'
+        "404":
+          $ref: '#/components/responses/404'
         "500":
           $ref: '#/components/responses/500'
   /cm/v1/appointmentOrigins:
@@ -10285,6 +10311,7 @@ components:
             $ref: '#/components/schemas/MediaItem'
     MobilityOption:
       type: object
+      description: Opción de movilidad de un taller o agencia. / Mobility option of a workshop or dealership.
       properties:
         mobilityOptionId:
           type: integer
@@ -10294,15 +10321,24 @@ components:
         title:
           type: string
           description: Título de la opción de movilidad. / Mobility option title.
-          example: "Uber/DiDi"
+          example: "Servicio de Valet"
         description:
           type: string
           nullable: true
-          description: Descripción de la opción de movilidad. / Mobility option description.
-          example: "Descuento de 30% en la plataforma"
+          description: Descripción de la opción de movilidad; `null` si no tiene. / Mobility option description; `null` if it has none.
+          example: "Servicio de puerta a puerta"
+        externalId:
+          type: string
+          nullable: true
+          description: >-
+            Identificador de la opción en el catálogo externo del fabricante (OEM) con el que está mapeada, por ejemplo GM OSS. La clave siempre está presente; es `null` cuando no hay mapeo configurado.
+            / Identifier of the option in the external OEM catalog it is mapped to, for example GM OSS. The key is always present; it is `null` when no mapping is configured.
+          example: "GM-VALET"
       required:
         - mobilityOptionId
         - title
+        - description
+        - externalId
     MobilityOptionsResponse:
       type: object
       properties:
@@ -10317,7 +10353,7 @@ components:
           example: null
         data:
           type: array
-          description: Listado de opciones de movilidad. / List of mobility options.
+          description: Listado completo de opciones de movilidad (sin paginación); vacío si el taller no tiene opciones. / Complete list of mobility options (not paginated); empty if the workshop has none.
           items:
             $ref: '#/components/schemas/MobilityOption'
       required:
