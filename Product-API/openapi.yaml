@@ -598,6 +598,17 @@ paths:
               Quitar opción de movilidad:
                 value:
                   mobilityOptionId: null
+              Asignar asesor, técnico y usuario por identificador externo:
+                value:
+                  serviceAdvisorExternalId: "00123"
+                  technicianExternalId: "007"
+                  userWhoScheduleExternalId: "789"
+              Asignar motivo personalizable por identificador externo:
+                value:
+                  customReasons:
+                    - reasonId: null
+                      customReasonExternalId: "10"
+                      details: null
             schema:
               type: object
               properties:
@@ -643,10 +654,25 @@ paths:
                     who will take the appointment
                   type: string
                   format: GUID
+                serviceAdvisorExternalId:
+                  description: Identificador externo del Asesor de Servicio configurado en CM. Se conserva como texto, incluidos los ceros iniciales. Si se envían ambos identificadores, serviceAdvisorId tiene precedencia. / External identifier of the Service Advisor configured in CM. Preserved as text, including leading zeros. If both identifiers are sent, serviceAdvisorId takes precedence.
+                  type: string
+                  minLength: 1
+                  example: "00123"
                 userWhoScheduleId:
                   description: Identificador de ClearMechanic del usuario que agendó la cita. / ClearMechanic identifier of the person that scheduled the appointment
                   type: string
                   format: GUID
+                userWhoScheduleExternalId:
+                  description: Identificador externo del usuario que agendó la cita, configurado en CM. Se conserva como texto; si se envían ambos identificadores, userWhoScheduleId tiene precedencia. / External identifier of the user who scheduled the appointment, configured in CM. Preserved as text; if both identifiers are sent, userWhoScheduleId takes precedence.
+                  type: string
+                  minLength: 1
+                  example: "789"
+                technicianExternalId:
+                  description: Identificador externo del Técnico configurado en CM. Se conserva como texto, incluidos los ceros iniciales. La validación del técnico y la configuración del taller se resuelven en el servicio. / External identifier of the Technician configured in CM. Preserved as text, including leading zeros. Technician validation and workshop settings are handled by the service.
+                  type: string
+                  minLength: 1
+                  example: "007"
                 appointmentOriginId: 
                   description: Identificador del origen de cita en ClearMechanic. / ClearMechanic identifier for the appointment origin.
                   type: string
@@ -655,6 +681,11 @@ paths:
                   description: Motivos de visita para la cita, los motivos de visita que se incluyan sobreescriben los que ya existen en la cita. / Appointment visit reasons, the visit reasons will overwrite the ones that already exist in the appointment
                   type: array
                   items:
+                    anyOf:
+                      - required:
+                          - reasonId
+                      - required:
+                          - customReasonExternalId
                     properties:
                       appointmentReasonId:
                         description: ID del motivo de visita. / Appointment visit reason ID
@@ -666,11 +697,18 @@ paths:
                   items:
                     properties:
                       reasonId:
-                        description: ID del motivo de visita personalizable. / Appointment customizable visit reason ID
+                        description: ID de ClearMechanic del motivo de visita personalizable. Si se envían ambos identificadores, reasonId tiene precedencia. / ClearMechanic ID of the customizable visit reason. If both identifiers are sent, reasonId takes precedence.
                         type: string
                         format: GUID
+                        nullable: true
+                      customReasonExternalId:
+                        description: Identificador externo del motivo de visita personalizable configurado en CM. Se conserva como texto. Debe enviarse reasonId o customReasonExternalId. / External identifier of the customizable visit reason configured in CM. Preserved as text. Send either reasonId or customReasonExternalId.
+                        type: string
+                        nullable: true
+                        minLength: 1
+                        example: "10"
                       details:
-                        description: Detalles del motivo de visita personalizable. / Appointment customizable visit reason details
+                        description: Detalles del motivo de visita personalizable; detailId es el UUID de CM. / Appointment customizable visit reason details; detailId is the CM UUID.
                         type: object
                         properties:
                           detailId:
