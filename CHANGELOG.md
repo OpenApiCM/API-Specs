@@ -78,6 +78,12 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
 
 ## Product-API
 
+### OA-3038 — 2026-12-08
+
+- **Contrato / Contract:**
+  - `PATCH /cm/appointments/{appointmentNumber}`: nuevos campos opcionales `mobilityOptionId` (integer, nullable) y `mobilityOptionExternalId` (string, nullable, mínimo 1 y máximo 50 caracteres; se eliminan espacios al inicio y al final). Si se omiten, la opción de movilidad no se modifica; `null` la quita de la cita. `mobilityOptionExternalId` debe ser el `externalId` de `GET /cm/mobilityOptions`. Si se envían ambos, `mobilityOptionId` tiene precedencia. / New optional fields `mobilityOptionId` (integer, nullable) and `mobilityOptionExternalId` (string, nullable, minimum 1 and maximum 50 characters; leading and trailing spaces are removed). If omitted, the mobility option is not changed; `null` removes it from the appointment. `mobilityOptionExternalId` must be the `externalId` from `GET /cm/mobilityOptions`. If both are sent, `mobilityOptionId` takes precedence.
+  - `PATCH /cm/appointments/{appointmentNumber}`: se documenta `sendReminder` (boolean). Ahora se envían a CMOS `sendReminder: false` y `withValetService: false` (antes se ignoraban); valores no booleanos se ignoran. / `PATCH /cm/appointments/{appointmentNumber}`: `sendReminder` (boolean) is now documented. `sendReminder: false` and `withValetService: false` are now forwarded to CMOS (previously ignored); non-boolean values are ignored.
+
 ### OA-3036 — 2026-12-07
 
 - **Contrato / Contract:**
