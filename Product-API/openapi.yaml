@@ -589,6 +589,15 @@ paths:
               Cita por actualizar:
                 value:
                   startDate: 2023-02-23T18:00:00.000Z
+              Asignar opción de movilidad por externalId:
+                value:
+                  mobilityOptionExternalId: "GM-SHUTTLE"
+              Asignar opción de movilidad por id:
+                value:
+                  mobilityOptionId: 2
+              Quitar opción de movilidad:
+                value:
+                  mobilityOptionId: null
             schema:
               type: object
               properties:
@@ -624,6 +633,10 @@ paths:
                 withValetService:
                   description: Indica si la cita tendrá servicio de valet. / Indicates whether the appointment includes valet service.
                   type: boolean
+                sendReminder:
+                  description: Indica si se debe enviar recordatorio de la cita al cliente. Solo se aceptan valores booleanos; otros valores se ignoran. / Indicates whether an appointment reminder should be sent to the customer. Only boolean values are accepted; other values are ignored.
+                  type: boolean
+                  example: true
                 serviceAdvisorId:
                   description: Identificador de ClearMechanic del Asesor de Servicio que atenderá
                     la cita. / ClearMechanic identifier of the Service Advisor
@@ -664,6 +677,18 @@ paths:
                             description: ID del detalle de motivo de visita personalizable. / Appointment customizable visit reason detail Id
                             type: string
                             format: GUID
+                mobilityOptionId:
+                  description: Identificador de la opción de movilidad de la cita; puede ser cualquier entero (GET /cm/mobilityOptions puede devolver -1). Si se omite no se modifica; `null` quita la opción de movilidad de la cita. Si se incluyen mobilityOptionId y mobilityOptionExternalId, tomará precedencia mobilityOptionId. / Identifier of the appointment mobility option; any integer (GET /cm/mobilityOptions can return -1). If omitted it is not changed; `null` removes the mobility option from the appointment. If both mobilityOptionId and mobilityOptionExternalId are included, mobilityOptionId takes precedence.
+                  type: integer
+                  nullable: true
+                  example: 2
+                mobilityOptionExternalId:
+                  description: Identificador externo de la opción de movilidad elegida; debe ser el valor externalId de GET /cm/mobilityOptions. Se eliminan espacios al inicio y al final. Si el taller no tiene configurado ese identificador, se responde con error 400. Si se omite no se modifica; `null` quita la opción de movilidad de la cita. / External identifier of the chosen mobility option; must be the externalId value from GET /cm/mobilityOptions. Leading and trailing spaces are removed. If the workshop does not have this identifier configured, a 400 error is returned. If omitted it is not changed; `null` removes the mobility option from the appointment.
+                  type: string
+                  nullable: true
+                  minLength: 1
+                  maxLength: 50
+                  example: "GM-SHUTTLE"
       responses:
         "200":
           description: Solicitud completada de forma satisfactoria. / Successful request.
@@ -707,6 +732,10 @@ paths:
                 $ref: '#/components/schemas/PostAppointmentsV2Response'
         "400":
           $ref: '#/components/responses/400'
+        "401":
+          $ref: '#/components/responses/401'
+        "403":
+          $ref: '#/components/responses/403'
         "404":
           $ref: '#/components/responses/404'
         "500":
