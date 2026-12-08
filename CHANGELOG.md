@@ -78,6 +78,13 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
 
 ## Product-API
 
+### OA-3034 — 2026-12-07
+
+- **Contrato / Contract:** (cambio aditivo, no rompe compatibilidad / additive, non-breaking)
+  - `GET /cm/mobilityOptions`: cada elemento de `data` incluye el nuevo campo `externalId` (string, nullable; la clave siempre está presente y es `null` si no hay mapeo configurado): identificador de la opción de movilidad en el catálogo externo del fabricante (OEM), por ejemplo GM OSS. `description` y `externalId` quedan documentados como siempre presentes (pueden ser `null`). / Each `data` item includes the new field `externalId` (string, nullable; the key is always present and `null` when no mapping is configured): identifier of the mobility option in the external OEM catalog, for example GM OSS. `description` and `externalId` are documented as always present (may be `null`).
+  - `GET /cm/mobilityOptions`: se documentan la seguridad `Authorization` (Bearer JWT) y las respuestas `401`, `403` y `404`; `workshopId` obligatorio y GUID válido (`400` si falta, está vacío o no es válido); la respuesta no está paginada y un taller sin opciones responde `200` con `data: []`. / The `Authorization` security (Bearer JWT) and the `401`, `403` and `404` responses are documented; `workshopId` is required and must be a valid GUID (`400` if missing, empty or invalid); the response is not paginated and a workshop without options returns `200` with `data: []`.
+- **Ejemplos / Examples:** nuevos ejemplos `withExternalId` y `emptyList`; textos bilingües corregidos. / New examples `withExternalId` and `emptyList`; bilingual texts fixed.
+
 ### OA-3036 — 2026-12-07
 
 - **Contrato / Contract:**
