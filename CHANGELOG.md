@@ -85,6 +85,14 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
   - `GET /cm/mobilityOptions`: se documentan la seguridad `Authorization` (Bearer JWT) y las respuestas `401`, `403` y `404`; `workshopId` obligatorio y GUID válido (`400` si falta, está vacío o no es válido); la respuesta no está paginada y un taller sin opciones responde `200` con `data: []`. / The `Authorization` security (Bearer JWT) and the `401`, `403` and `404` responses are documented; `workshopId` is required and must be a valid GUID (`400` if missing, empty or invalid); the response is not paginated and a workshop without options returns `200` with `data: []`.
 - **Ejemplos / Examples:** nuevos ejemplos `withExternalId` y `emptyList`; textos bilingües corregidos. / New examples `withExternalId` and `emptyList`; bilingual texts fixed.
 
+### OA-3036 — 2026-12-07
+
+- **Contrato / Contract:**
+  - `POST /cm/v2/appointments`: nuevo campo opcional `mobilityOptionExternalId` (string, mínimo 1 y máximo 50 caracteres; se eliminan espacios al inicio y al final; `null` equivale a no enviarlo). Su valor es el `externalId` de `GET /cm/mobilityOptions`. Si se envían `mobilityOptionId` y `mobilityOptionExternalId`, `mobilityOptionId` tiene precedencia. / New optional field `mobilityOptionExternalId` (string, minimum 1 and maximum 50 characters; leading and trailing spaces are removed; `null` is treated as not sent). Its value is the `externalId` from `GET /cm/mobilityOptions`. If both `mobilityOptionId` and `mobilityOptionExternalId` are sent, `mobilityOptionId` takes precedence.
+  - `POST /cm/v2/appointments`: `mobilityOptionId` documenta la regla de precedencia. / `mobilityOptionId` documents the precedence rule.
+  - Respuesta `201` sin cambios. Cambio no disruptivo. / `201` response unchanged. Non-breaking change.
+- **Ejemplos / Examples:** nuevo ejemplo `with_mobility_option_external_id`. / New example `with_mobility_option_external_id`.
+
 ### OA-3031 — 2026-12-02
 
 - **Contrato / Contract:**

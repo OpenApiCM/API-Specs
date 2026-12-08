@@ -127,6 +127,20 @@ paths:
                       }
                     ]
                   }
+              with_notes_by_type:
+                summary: Cita con notas visibles al cliente e internas / Appointment with customer-visible and internal notes
+                value:
+                  {
+                    "customer": { "firstName": "Gabriela", "lastName": "Garcia Garza", "mobile": "5551234567" },
+                    "vehicle": { "vin": "1G1B790B89VL214", "brand": "GMC", "model": "Acadia", "year": "2025" },
+                    "startDate": "2026-12-14T16:00:00Z",
+                    "duration": 60,
+                    "appointmentReasons": [{ "appointmentReason": "Preventive maintenance" }],
+                    "notesByType": [
+                      { "textNote": "Customer reports a noise when braking", "isFromCustomer": true, "noteType": "ForCustomer" },
+                      { "textNote": "Appointment created by the AI agent", "isFromCustomer": false, "noteType": "ForInternal" }
+                    ]
+                  }
               with_tax_identification:
                 summary: Con identificación fiscal del cliente / Including customer tax identification
                 value:
@@ -151,6 +165,35 @@ paths:
                       {
                         "customReasonExternalId": "10",
                         "customReasonDetailId": null
+                      }
+                    ]
+                  }
+              with_mobility_option_external_id:
+                summary: Con opción de movilidad por externalId / Using mobility option externalId
+                value:
+                  {
+                    "customer": {
+                      "firstName": "Gabriela",
+                      "lastName": "García Garza",
+                      "mobile": "5551234567",
+                      "email": "gabriela.garcia@example.com"
+                    },
+                    "vehicle": {
+                      "vin": "1GKKNPLS4RZ214587",
+                      "licensePlate": "PAS1952",
+                      "brand": "GMC",
+                      "model": "Acadia",
+                      "year": "2025",
+                      "color": "Silver"
+                    },
+                    "startDate": "2026-12-03T16:00:00",
+                    "duration": 60,
+                    "serviceAdvisorId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "userWhoScheduleId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "mobilityOptionExternalId": "GM-LOANER",
+                    "appointmentReasons": [
+                      {
+                        "appointmentReason": "Mantenimiento de 20,000 Km"
                       }
                     ]
                   }
@@ -9806,6 +9849,12 @@ components:
         observations:
           description: Comentarios u observaciones adicionales para la cita. / Additional comments or observations for the appointment.
           type: string
+        notesByType:
+          description: Optional appointment notes, returned in the same order. Maximum 10 notes per type. / Notas opcionales de la cita, devueltas en el mismo orden. Máximo 10 notas por tipo.
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/AppointmentNoteByType'
         sendReminder:
           description: Indica si se debe disparar un recordatorio al cliente. / Indicates whether a reminder should be triggered for the customer.
           type: boolean
@@ -9834,8 +9883,15 @@ components:
           description: Define si el cliente requiere servicio de Valet. / Defines if the customer requires Valet service.
           type: boolean
         mobilityOptionId:
-          description: Identificador de la opción de movilidad elegida. / Identifier for the chosen mobility option.
+          description: Identificador de la opción de movilidad elegida. Si se incluyen mobilityOptionId y mobilityOptionExternalId, tomará precedencia mobilityOptionId. / Identifier for the chosen mobility option. If both mobilityOptionId and mobilityOptionExternalId are included, mobilityOptionId takes precedence.
           type: integer
+        mobilityOptionExternalId:
+          description: Identificador externo de la opción de movilidad elegida; debe ser el valor externalId de GET /cm/mobilityOptions. Si el taller no tiene configurado ese identificador, se responde con error 400. / External identifier of the chosen mobility option; must be the externalId value from GET /cm/mobilityOptions. If the workshop does not have this identifier configured, a 400 error is returned.
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 50
+          example: "GM-LOANER"
       oneOf:
         - required: [appointmentReasons]
           properties:
@@ -9876,6 +9932,25 @@ components:
           nullable: true
           maxLength: 20
           example: GAGG900514KJ3
+    AppointmentNoteByType:
+      type: object
+      required:
+        - textNote
+        - noteType
+      properties:
+        textNote:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Note text; must not be blank after trimming whitespace. / Texto de la nota; no puede quedar vacío al quitar espacios.
+        noteType:
+          type: string
+          enum: [ForCustomer, ForInternal]
+          description: Customer-visible or internal note. Exact, case-sensitive value. / Nota visible al cliente o interna. Valor exacto y sensible a mayúsculas.
+        isFromCustomer:
+          type: boolean
+          default: false
+          description: Whether the note was provided by the customer. Defaults to false. / Indica si la nota fue proporcionada por el cliente. Por defecto false.
     AppointmentVehicleRequest:
       type: object
       description: >-
@@ -10099,6 +10174,11 @@ components:
     PostAppointmentsV2Response:
       type: object
       properties:
+        notesByType:
+          description: Saved appointment notes in request order. / Notas guardadas de la cita en el orden de la solicitud.
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentNoteByType'
         appointmentNumber:
           description: Número de cita único generado por el sistema. / Unique appointment number generated by the system.
           type: string
