@@ -78,6 +78,14 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
 
 ## Product-API
 
+### OA-3128 — 2026-12-16
+
+- **Contrato / Contract:** (cambio aditivo, no rompe compatibilidad / additive, non-breaking)
+  - `POST /cm/v2/appointments`: las razones personalizadas (`customReasons`) se almacenan como razones de cita, igual que en la aplicación web de ClearMechanic, por lo que se les puede asignar un técnico y una cotización. / Custom reasons (`customReasons`) are stored as appointment reasons, the same as in the ClearMechanic web app, so a technician and a quotation can be assigned to them.
+  - `AppointmentReasonResponse` y `CustomReasonResponse`: nuevo campo `appointmentReasonId` (string, uuid) para cada razón de la respuesta `201`; se usa en `DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}`. / New `appointmentReasonId` field (string, uuid) for every reason in the `201` response; used by `DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}`.
+  - `POST /cm/v2/appointments`: los errores del microservicio (`400`, `404`, `500`) se propagan con el cuerpo estándar `{ success: false, message, data: [] }`; se agrega la respuesta `504` cuando el microservicio no responde a tiempo o no está disponible. / Microservice errors (`400`, `404`, `500`) are propagated with the standard body `{ success: false, message, data: [] }`; response `504` is added when the microservice times out or is unreachable.
+- **Ejemplos / Examples:** nuevos ejemplos `standard_reasons` y `custom_reasons` en la respuesta `201`, ambos con `appointmentReasonId`. / New `standard_reasons` and `custom_reasons` examples in the `201` response, both with `appointmentReasonId`.
+
 ### OA-3038 — 2026-12-08
 
 - **Contrato / Contract:**

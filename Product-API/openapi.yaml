@@ -204,6 +204,68 @@ paths:
           description: Cita creada exitosamente. / Appointment created successfully.
           content:
             application/json:
+              examples:
+                standard_reasons:
+                  summary: Cita con razones estándar. / Appointment with standard reasons.
+                  value:
+                    success: true
+                    message: Appointment successfully created.
+                    data:
+                      appointmentNumber: CIT-104582
+                      appointmentOrigin: Open API
+                      status: UNCONFIRMED
+                      customerId: b7e4c1d2-5a3f-4e8b-9c21-7d6f0a1e3b45
+                      firstName: Gabriela
+                      lastName: García Garza
+                      mobile: "5551234567"
+                      email: gabriela.garcia@gmail.com
+                      vehicleId: c2a9f7e1-8b4d-4f63-a1e5-3d9b7c0f2a18
+                      brand: GMC
+                      model: Acadia
+                      year: "2025"
+                      vin: 1GKKNXLS5SZ214367
+                      licensePlate: PAS1952
+                      duration: 60
+                      startDate: "2026-12-15T16:00:00.000Z"
+                      endDate: "2026-12-15T17:00:00.000Z"
+                      serviceAdvisorId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                      userWhoScheduleId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                      appointmentReasons:
+                        - appointmentReasonId: 3a2f1d4c-5b6e-4f70-8a91-b2c3d4e5f601
+                          appointmentReason: Mantenimiento de 20,000 Km
+                      customReasons: []
+                custom_reasons:
+                  summary: Cita con razones personalizadas. / Appointment with custom reasons.
+                  value:
+                    success: true
+                    message: Appointment successfully created.
+                    data:
+                      appointmentNumber: CIT-104582
+                      appointmentOrigin: Open API
+                      status: UNCONFIRMED
+                      customerId: b7e4c1d2-5a3f-4e8b-9c21-7d6f0a1e3b45
+                      firstName: Gabriela
+                      lastName: García Garza
+                      mobile: "5551234567"
+                      email: gabriela.garcia@gmail.com
+                      vehicleId: c2a9f7e1-8b4d-4f63-a1e5-3d9b7c0f2a18
+                      brand: GMC
+                      model: Acadia
+                      year: "2025"
+                      vin: 1GKKNXLS5SZ214367
+                      licensePlate: PAS1952
+                      duration: 60
+                      startDate: "2026-12-15T16:00:00.000Z"
+                      endDate: "2026-12-15T17:00:00.000Z"
+                      serviceAdvisorId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                      userWhoScheduleId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                      appointmentReasons: []
+                      customReasons:
+                        - appointmentReasonId: 8c1f2a9e-4b7d-4e21-9a63-0f5d2c7b1e44
+                          customReasonId: 0b989f08-3b5d-462f-b208-10dd58ccd8d9
+                          customReason: Servicio
+                          customReasonDetailId: e23b7b64-ed8f-4b7b-b40c-7f919fec1134
+                          customReasonDetail: "10,000 km"
               schema:
                 $ref: '#/components/schemas/PostAppointmentsV2Response'
         '400':
@@ -218,6 +280,8 @@ paths:
           $ref: '#/components/responses/422'
         '500':
           $ref: '#/components/responses/500'
+        '504':
+          $ref: '#/components/responses/504'
   /cm/appointments:
     get:
       tags:
@@ -9009,6 +9073,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
+    '504':
+      description: Tiempo de espera agotado o microservicio no disponible. / Gateway timeout or microservice unreachable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
   parameters:
     AppointmentReasonIdPath:
       name: appointmentReasonId
@@ -9970,7 +10040,7 @@ components:
         - required: [customReasons]
           properties:
             customReasons:
-              description: Lista de razones personalizadas por el taller. / List of workshop-specific custom reasons.
+              description: Lista de razones personalizadas por el taller. Cada razón personalizada (con su detalle) se almacena como una razón de cita, igual que en la aplicación web de ClearMechanic, por lo que se le puede asignar un técnico y una cotización. / List of workshop-specific custom reasons. Each custom reason (with its detail) is stored as an appointment reason, the same as in the ClearMechanic web app, so a technician and a quotation can be assigned to it.
               type: array
               items:
                 $ref: '#/components/schemas/CustomReasonRequest'
@@ -10332,7 +10402,7 @@ components:
           items:
             $ref: '#/components/schemas/AppointmentReasonResponse'
         customReasons:
-          description: Lista de razones personalizadas por concesionario para la cita. / List of dealership-specific custom reasons for the appointment.
+          description: Lista de razones personalizadas por concesionario para la cita. Cada razón se almacena como una razón de cita, igual que en la aplicación web de ClearMechanic. / List of dealership-specific custom reasons for the appointment. Each reason is stored as an appointment reason, the same as in the ClearMechanic web app.
           type: array
           items:
             $ref: '#/components/schemas/CustomReasonResponse'
@@ -10345,8 +10415,9 @@ components:
       type: object
       properties:
         appointmentReasonId:
-          description: Identificador único de la razón de cita estándar. / Unique identifier for the standard appointment reason.
+          description: Identificador del motivo en la cita; se usa en DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}. / Identifier of the reason in the appointment; used by DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}.
           type: string
+          format: uuid
         appointmentReason:
           description: Descripción o nombre de la razón de cita. / Appointment reason name or description.
           type: string
@@ -10354,6 +10425,10 @@ components:
     CustomReasonResponse:
       type: object
       properties:
+        appointmentReasonId:
+          description: Identificador del motivo en la cita; se usa en DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}. / Identifier of the reason in the appointment; used by DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}.
+          type: string
+          format: uuid
         customReasonId:
           description: Identificador de la razón personalizada configurada por el taller. / Identifier of the custom reason configured by the workshop.
           type: string

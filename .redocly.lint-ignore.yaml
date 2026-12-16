@@ -19,6 +19,18 @@ Product-API/openapi.yaml:
     - >-
       #/paths/~1cm~1v2~1appointments/post/requestBody/content/application~1json/examples/custom_reasons/value/appointmentOriginId
     - >-
+      #/paths/~1cm~1v2~1appointments/post/responses/201/content/application~1json/examples/standard_reasons/value/success
+    - >-
+      #/paths/~1cm~1v2~1appointments/post/responses/201/content/application~1json/examples/standard_reasons/value/message
+    - >-
+      #/paths/~1cm~1v2~1appointments/post/responses/201/content/application~1json/examples/standard_reasons/value/data
+    - >-
+      #/paths/~1cm~1v2~1appointments/post/responses/201/content/application~1json/examples/custom_reasons/value/success
+    - >-
+      #/paths/~1cm~1v2~1appointments/post/responses/201/content/application~1json/examples/custom_reasons/value/message
+    - >-
+      #/paths/~1cm~1v2~1appointments/post/responses/201/content/application~1json/examples/custom_reasons/value/data
+    - >-
       #/paths/~1cm~1appointments/get/responses/200/content/application~1json/examples/Citas/value/data/data
     - >-
       #/paths/~1cm~1appointments~1{appointmentNumber}/patch/responses/200/content/application~1json/examples/Cita
