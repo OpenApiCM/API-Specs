@@ -3665,7 +3665,7 @@ paths:
       summary: Obtiene el listado de técnicos. / Returns the list of technicians.
       operationId: technicians
       description:
-        Al llamado de este recurso se deben obtener datos relacionados a los técnicos de acuerdo a los valores proporcionados a través de los parámetros de la llamada. / When calling this resource, the information related to the technicians according to the request parameters will be returned.
+        Al llamado de este recurso se deben obtener datos relacionados a los técnicos de acuerdo a los valores proporcionados a través de los parámetros de la llamada. / When calling this resource, the information related to the technicians according to the request parameters will be returned. Una respuesta 404 con data vacío ([]) indica que no se encontraron técnicos para la organización. / A 404 response with an empty data array ([]) means no technicians were found for the organization. El technicianId devuelto debe ser el mismo identificador que el DMS devuelve en technicianId de las órdenes de reparación (GET /orders, GET /orders/{orderNumber}), para que ClearMechanic identifique al técnico de cada orden. / The technicianId returned must be the same identifier the DMS returns in technicianId of the repair orders (GET /orders, GET /orders/{orderNumber}), so ClearMechanic can identify the technician of each order.
       parameters:
         - $ref: "#/components/parameters/OrganizationIdHeader"
       responses:
@@ -3729,7 +3729,7 @@ paths:
                         - email
                       properties:
                         technicianId:
-                          description: Identificador único del técnico. / Technician unique identifier.
+                          description: Identificador único del técnico. Debe ser el mismo identificador que el DMS devuelve en technicianId de las órdenes (GET /orders, GET /orders/{orderNumber}). / Technician unique identifier. Must be the same identifier the DMS returns in technicianId of the orders (GET /orders, GET /orders/{orderNumber}).
                           type: string
                         firstName:
                           description: Nombre del técnico. / Technician's first name.

@@ -13,6 +13,7 @@ Las entradas más recientes van primero. / Newest entries first.
 
 ### 4.0.0
 
+- **OA-3077 — `GET /technicians`:** la descripción y `technicianId` aclaran que el identificador debe ser el mismo que el DMS devuelve en `technicianId` de las órdenes (`GET /orders`, `GET /orders/{orderNumber}`), y que un 404 con `data: []` indica que no hay técnicos. Sin cambio de contrato. / The description and `technicianId` now state that the identifier must match the `technicianId` the DMS returns in repair orders (`GET /orders`, `GET /orders/{orderNumber}`), and that a 404 with `data: []` means no technicians. No contract change.
 - **Contrato / Contract:**
   - `GET /operationCodes`: el esquema de respuesta era una copia del de ofertas; ahora cada elemento de `data` es `{operationCode, description, hours}`. / The response schema was a copy of the offers schema; each `data` item is now `{operationCode, description, hours}`.
   - `GET /operationCodes`: el parámetro de query `oeprationCode` se corrige a `operationCode`. / Query parameter `oeprationCode` fixed to `operationCode`.
