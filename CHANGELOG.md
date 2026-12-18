@@ -91,6 +91,14 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
   - Nueva respuesta `409`: sin asesor de servicio o técnico disponible en el horario, el enviado ya tiene cita, o `mobilityOptionId` inexistente. / New `409` response: no service advisor or technician available in the slot, the one sent already has an appointment, or `mobilityOptionId` does not exist.
 - **Ejemplos / Examples:** `custom_reasons` sin `estimates` y con GUID válido; `with_notes_by_type` con `startDate` en hora local; ejemplo de respuesta `201`. / `custom_reasons` without `estimates` and with a valid GUID; `with_notes_by_type` with a local-time `startDate`; `201` response example.
 
+### OA-3128 — 2026-12-16
+
+- **Contrato / Contract:** (cambio aditivo, no rompe compatibilidad / additive, non-breaking)
+  - `POST /cm/v2/appointments`: las razones personalizadas (`customReasons`) se almacenan como razones de cita, igual que en la aplicación web de ClearMechanic, por lo que se les puede asignar un técnico y una cotización. / Custom reasons (`customReasons`) are stored as appointment reasons, the same as in the ClearMechanic web app, so a technician and a quotation can be assigned to them.
+  - `AppointmentV2CreatedReason.appointmentReasonId` (string, uuid) de la respuesta `201` se usa en `DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}`; `AppointmentReasonResponse` y `CustomReasonResponse` también exponen `appointmentReasonId`. / `AppointmentV2CreatedReason.appointmentReasonId` (string, uuid) in the `201` response is used by `DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}`; `AppointmentReasonResponse` and `CustomReasonResponse` also expose `appointmentReasonId`.
+  - `POST /cm/v2/appointments`: los errores del microservicio (`400`, `404`, `500`) se propagan con el cuerpo estándar `{ success: false, message, data: [] }`; se agrega la respuesta `504` cuando el microservicio no responde a tiempo o no está disponible. / Microservice errors (`400`, `404`, `500`) are propagated with the standard body `{ success: false, message, data: [] }`; response `504` is added when the microservice times out or is unreachable.
+- **Ejemplos / Examples:** el ejemplo de la respuesta `201` incluye `appointmentReasonId`. / The `201` response example includes `appointmentReasonId`.
+
 ### OA-3038 — 2026-12-08
 
 - **Contrato / Contract:**

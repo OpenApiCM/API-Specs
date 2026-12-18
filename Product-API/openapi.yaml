@@ -280,6 +280,8 @@ paths:
           $ref: '#/components/responses/422'
         '500':
           $ref: '#/components/responses/500'
+        '504':
+          $ref: '#/components/responses/504'
   /cm/appointments:
     get:
       tags:
@@ -9071,6 +9073,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
+    '504':
+      description: Tiempo de espera agotado o microservicio no disponible. / Gateway timeout or microservice unreachable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
   parameters:
     AppointmentReasonIdPath:
       name: appointmentReasonId
@@ -10036,7 +10044,7 @@ components:
           items:
             $ref: '#/components/schemas/AppointmentReasonRequest'
         customReasons:
-          description: Motivos de visita personalizables del taller. Solo se aceptan sin appointmentReasons si el taller tiene activos los motivos de visita personalizables. / Workshop customizable visit reasons. Accepted without appointmentReasons only if the workshop has customizable visit reasons enabled.
+          description: Motivos de visita personalizables del taller. Solo se aceptan sin appointmentReasons si el taller tiene activos los motivos de visita personalizables. Cada motivo personalizable (con su detalle) se almacena como un motivo de la cita, igual que en la aplicación web de ClearMechanic, por lo que se le puede asignar un técnico y una cotización. / Workshop customizable visit reasons. Accepted without appointmentReasons only if the workshop has customizable visit reasons enabled. Each customizable reason (with its detail) is stored as an appointment reason, the same as in the ClearMechanic web app, so a technician and a quotation can be assigned to it.
           type: array
           items:
             $ref: '#/components/schemas/CustomReasonRequest'
@@ -10512,7 +10520,7 @@ components:
       type: object
       properties:
         appointmentReasonId:
-          description: Identificador del motivo de visita. / Visit reason identifier.
+          description: Identificador del motivo en la cita; se usa en DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}. / Identifier of the reason in the appointment; used by DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}.
           type: string
           format: uuid
         appointmentReason:
@@ -10640,7 +10648,7 @@ components:
           items:
             $ref: '#/components/schemas/AppointmentReasonResponse'
         customReasons:
-          description: Lista de razones personalizadas por concesionario para la cita. / List of dealership-specific custom reasons for the appointment.
+          description: Lista de razones personalizadas por concesionario para la cita. Cada razón se almacena como una razón de cita, igual que en la aplicación web de ClearMechanic. / List of dealership-specific custom reasons for the appointment. Each reason is stored as an appointment reason, the same as in the ClearMechanic web app.
           type: array
           items:
             $ref: '#/components/schemas/CustomReasonResponse'
@@ -10653,8 +10661,9 @@ components:
       type: object
       properties:
         appointmentReasonId:
-          description: Identificador único de la razón de cita estándar. / Unique identifier for the standard appointment reason.
+          description: Identificador del motivo en la cita; se usa en DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}. / Identifier of the reason in the appointment; used by DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}.
           type: string
+          format: uuid
         appointmentReason:
           description: Descripción o nombre de la razón de cita. / Appointment reason name or description.
           type: string
@@ -10662,6 +10671,10 @@ components:
     CustomReasonResponse:
       type: object
       properties:
+        appointmentReasonId:
+          description: Identificador del motivo en la cita; se usa en DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}. / Identifier of the reason in the appointment; used by DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}.
+          type: string
+          format: uuid
         customReasonId:
           description: Identificador de la razón personalizada configurada por el taller. / Identifier of the custom reason configured by the workshop.
           type: string
