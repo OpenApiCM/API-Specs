@@ -36,6 +36,8 @@ paths:
         - Appointments
       summary: Crea una cita en ClearMechanic. / Creates an appointment in ClearMechanic.
       operationId: createAppointmentV2
+      description: |-
+        Crea la cita, y crea o actualiza el cliente final y el vehículo. La fecha de inicio debe ser futura y coincidir con un horario disponible de la agenda del taller; la duración del horario es la configurada en el taller. Si el taller no genera el número de cita automáticamente, appointmentNumber es obligatorio. Si el taller tiene activa la opción "Agendar citas a técnicos", la cita se asigna a un técnico (technicianId / technicianExternalId, o serviceAdvisorId / serviceAdvisorExternalId resuelto como técnico, o el assignedTo de los motivos de visita) en lugar de a un asesor de servicio. / Creates the appointment and creates or updates the final customer and the vehicle. The start date must be in the future and match an available slot of the workshop schedule; the slot length is the one configured in the workshop. If the workshop does not generate appointment numbers automatically, appointmentNumber is required. If the workshop has "Schedule appointments to technicians" enabled, the appointment is assigned to a technician (technicianId / technicianExternalId, or serviceAdvisorId / serviceAdvisorExternalId resolved as a technician, or the assignedTo of the visit reasons) instead of a service advisor.
       security:
         - Authorization: []
       parameters:
@@ -117,11 +119,10 @@ paths:
                         "customReasonId": "550e8400-e29b-41d4-a716-446655440000",
                         "customReasonDetailId": "660f9511-f30c-52e5-b827-557766551111",
                         "customReasonExternalId": "Reason1",
-                        "estimates": [{"estimateName": "Engine oil", "partId": "19434094", "quantity": 4, "unitPrice": 164.08}],
                         "customReasonDetailExternalId": "Detail1"
                       },
                       {
-                        "customReasonId": "770g0622-g41d-63f6-c938-668877662222",
+                        "customReasonId": "770e0622-a41d-43f6-b938-668877662222",
                         "customReasonExternalId": "Reason2",
                         "customReasonDetailId": null
                       }
@@ -133,7 +134,7 @@ paths:
                   {
                     "customer": { "firstName": "Gabriela", "lastName": "Garcia Garza", "mobile": "5551234567" },
                     "vehicle": { "vin": "1G1B790B89VL214", "brand": "GMC", "model": "Acadia", "year": "2025" },
-                    "startDate": "2026-12-14T16:00:00Z",
+                    "startDate": "2026-12-14T16:00:00",
                     "duration": 60,
                     "appointmentReasons": [{ "appointmentReason": "Preventive maintenance" }],
                     "notesByType": [
@@ -204,70 +205,59 @@ paths:
           description: Cita creada exitosamente. / Appointment created successfully.
           content:
             application/json:
-              examples:
-                standard_reasons:
-                  summary: Cita con razones estándar. / Appointment with standard reasons.
-                  value:
-                    success: true
-                    message: Appointment successfully created.
-                    data:
-                      appointmentNumber: CIT-104582
-                      appointmentOrigin: Open API
-                      status: UNCONFIRMED
-                      customerId: b7e4c1d2-5a3f-4e8b-9c21-7d6f0a1e3b45
-                      firstName: Gabriela
-                      lastName: García Garza
-                      mobile: "5551234567"
-                      email: gabriela.garcia@gmail.com
-                      vehicleId: c2a9f7e1-8b4d-4f63-a1e5-3d9b7c0f2a18
-                      brand: GMC
-                      model: Acadia
-                      year: "2025"
-                      vin: 1GKKNXLS5SZ214367
-                      licensePlate: PAS1952
-                      duration: 60
-                      startDate: "2026-12-15T16:00:00.000Z"
-                      endDate: "2026-12-15T17:00:00.000Z"
-                      serviceAdvisorId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-                      userWhoScheduleId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-                      appointmentReasons:
-                        - appointmentReasonId: 3a2f1d4c-5b6e-4f70-8a91-b2c3d4e5f601
-                          appointmentReason: Mantenimiento de 20,000 Km
-                      customReasons: []
-                custom_reasons:
-                  summary: Cita con razones personalizadas. / Appointment with custom reasons.
-                  value:
-                    success: true
-                    message: Appointment successfully created.
-                    data:
-                      appointmentNumber: CIT-104582
-                      appointmentOrigin: Open API
-                      status: UNCONFIRMED
-                      customerId: b7e4c1d2-5a3f-4e8b-9c21-7d6f0a1e3b45
-                      firstName: Gabriela
-                      lastName: García Garza
-                      mobile: "5551234567"
-                      email: gabriela.garcia@gmail.com
-                      vehicleId: c2a9f7e1-8b4d-4f63-a1e5-3d9b7c0f2a18
-                      brand: GMC
-                      model: Acadia
-                      year: "2025"
-                      vin: 1GKKNXLS5SZ214367
-                      licensePlate: PAS1952
-                      duration: 60
-                      startDate: "2026-12-15T16:00:00.000Z"
-                      endDate: "2026-12-15T17:00:00.000Z"
-                      serviceAdvisorId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-                      userWhoScheduleId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-                      appointmentReasons: []
-                      customReasons:
-                        - appointmentReasonId: 8c1f2a9e-4b7d-4e21-9a63-0f5d2c7b1e44
-                          customReasonId: 0b989f08-3b5d-462f-b208-10dd58ccd8d9
-                          customReason: Servicio
-                          customReasonDetailId: e23b7b64-ed8f-4b7b-b40c-7f919fec1134
-                          customReasonDetail: "10,000 km"
+              example:
+                success: true
+                message: Appointment successfully created.
+                data:
+                  appointmentNumber: "A-10234"
+                  withValetService: false
+                  status: Unconfirmed
+                  customerId: "0f8fad5b-d9cb-469f-a165-70867728950e"
+                  firstName: Gabriela
+                  lastName: García Garza
+                  email: gabriela.garcia@example.com
+                  mobile: "5551234567"
+                  taxId: GAGG900514KJ3
+                  vehicleId: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                  model: Acadia
+                  brand: GMC
+                  year: "2025"
+                  vin: "1G1B790B89VL214"
+                  licensePlate: PAS1952
+                  color: Silver
+                  duration: 60
+                  startDate: "2026-03-05T10:00:00"
+                  endDate: "2026-03-05T11:00:00"
+                  deliveryDate: null
+                  observations: ""
+                  sendReminder: true
+                  serviceAdvisorId: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  userWhoScheduleId: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                  mobilityOptionId: 2
+                  appointmentReasons:
+                    - appointmentReasonId: "9b2f6c1e-3a4d-4e5f-8a7b-1c2d3e4f5a6b"
+                      appointmentReason: Sonido raro al acelerar.
+                      quantity: null
+                      unitPrice: null
+                      hours: null
+                      hourPrice: null
+                      estimates:
+                        - estimateId: "5d1e2f3a-4b5c-4d6e-9f70-8192a3b4c5d6"
+                          estimateName: Oil change labor
+                          partId: null
+                          quantity: null
+                          unitPrice: null
+                          hours: 0.5
+                          hourPrice: 980
+                  appointmentOrigin:
+                    id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                    name: Open API
+                  notesByType:
+                    - textNote: Customer reports a noise when braking
+                      isFromCustomer: true
+                      noteType: ForCustomer
               schema:
-                $ref: '#/components/schemas/PostAppointmentsV2Response'
+                $ref: '#/components/schemas/PostAppointmentsV2CreatedResponse'
         '400':
           $ref: '#/components/responses/400'
         '401':
@@ -276,6 +266,16 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          description: Conflicto con la agenda o la configuración del taller. No hay asesor de servicio o técnico disponible en el horario solicitado, el asesor de servicio o técnico enviado no está disponible o ya tiene una cita en ese horario, o la opción de movilidad (mobilityOptionId) no existe. / Conflict with the workshop schedule or configuration. There is no service advisor or technician available for the requested slot, the service advisor or technician sent is not available or already has an appointment in that slot, or the mobility option (mobilityOptionId) does not exist.
+          content:
+            application/json:
+              example:
+                success: false
+                message: "CMOS error: No available service advisor for the requested timeslot."
+                data: []
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '422':
           $ref: '#/components/responses/422'
         '500':
@@ -9959,28 +9959,33 @@ components:
           $ref: '#/components/schemas/customizableFields'
     PostAppointmentsV2RequestBody:
       type: object
+      description: >-
+        Se requiere al menos un motivo de visita: appointmentReasons, o customReasons si el taller tiene activos los motivos de visita personalizables (se pueden enviar ambos). /
+        At least one visit reason is required: appointmentReasons, or customReasons if the workshop has customizable visit reasons enabled (both can be sent).
       required:
         - customer
         - vehicle
         - startDate
       properties:
         appointmentNumber:
-          description: Número de cita manual o externo (opcional). / Manual or external appointment number (optional).
+          description: Número de cita manual o externo. Obligatorio si el taller no genera el número de cita automáticamente. / Manual or external appointment number. Required if the workshop does not generate appointment numbers automatically.
           type: string
         customer:
           $ref: '#/components/schemas/AppointmentCustomerRequest'
         vehicle:
           $ref: '#/components/schemas/AppointmentVehicleRequest'
         duration:
-          description: Duración estimada del servicio en minutos. / Estimated service duration in minutes.
+          description: Duración estimada del servicio en minutos (mínimo 5). / Estimated service duration in minutes (minimum 5).
           type: integer
           format: int32
+          minimum: 5
         startDate:
-          description: Fecha y hora programada para el inicio con la zona horaria del taller. / Scheduled start date and time with respect to the workshop timezone.
+          description: Fecha y hora de inicio en la hora local del taller (YYYY-MM-DDTHH:mm:ss). Debe ser futura y coincidir con un horario disponible de la agenda. / Start date and time in the workshop's local time (YYYY-MM-DDTHH:mm:ss). Must be in the future and match an available schedule slot.
           type: string
           format: date-time
+          example: "2026-03-05T10:00:00"
         deliveryDate:
-          description: Fecha y hora estimada de entrega. / Estimated delivery date and time.
+          description: Fecha y hora estimada de entrega, en la hora local del taller (YYYY-MM-DDTHH:mm:ss). / Estimated delivery date and time, in the workshop's local time (YYYY-MM-DDTHH:mm:ss).
           type: string
           format: date-time
         observations:
@@ -9993,21 +9998,21 @@ components:
           items:
             $ref: '#/components/schemas/AppointmentNoteByType'
         sendReminder:
-          description: Indica si se debe disparar un recordatorio al cliente. / Indicates whether a reminder should be triggered for the customer.
+          description: Valor que se devuelve en la respuesta; no se guarda en la cita ni programa un recordatorio. / Value echoed in the response; it is not stored in the appointment and does not schedule a reminder.
           type: boolean
         serviceAdvisorId:
-          description: Identificador único del asesor de servicio (GUID). Si se incluye, tomará precedencia sobre serviceAdvisorExternalId / Unique identifier of the service advisor (GUID). If included it will take precedence over serviceAdvisorExternalId
+          description: Identificador único del asesor de servicio (GUID). Si se incluye, tomará precedencia sobre serviceAdvisorExternalId. Debe estar disponible en el horario solicitado. / Unique identifier of the service advisor (GUID). If included it will take precedence over serviceAdvisorExternalId. Must be available in the requested slot.
           type: string
           format: GUID
         serviceAdvisorExternalId:
-          description: Identificador externo del asesor de servicio, puede ser usado en lugar de serviceAdvisorId. / Service advisor external Id, can be used instead of serviceAdvisorId.
+          description: Identificador externo del asesor de servicio (id del usuario en el software de terceros), puede ser usado en lugar de serviceAdvisorId. Si no existe en el taller se responde 400. / Service advisor external Id (user id in the 3rd party software), can be used instead of serviceAdvisorId. If it does not exist in the workshop a 400 error is returned.
           type: string
         technicianId:
-          description: Identificador único del técnico (GUID). Si se incluye, tomará precedencia sobre technicianExternalId / Unique identifier of the technician (GUID). If included it will take precedence over technicianExternalId
+          description: Identificador único del técnico (GUID). Si se incluye, tomará precedencia sobre technicianExternalId. Solo se usa si el taller tiene activa la opción "Agendar citas a técnicos"; debe ser un técnico activo del taller. / Unique identifier of the technician (GUID). If included it will take precedence over technicianExternalId. Only used if the workshop has "Schedule appointments to technicians" enabled; must be an active technician of the workshop.
           type: string
           format: GUID
         technicianExternalId:
-          description: Identificador externo del técnico, puede ser usado en lugar de technicianId. / Service technician external Id, can be used instead of technicianId.
+          description: Identificador externo del técnico, puede ser usado en lugar de technicianId. Solo se usa si el taller tiene activa la opción "Agendar citas a técnicos". / Technician external Id, can be used instead of technicianId. Only used if the workshop has "Schedule appointments to technicians" enabled.
           type: string
         userWhoScheduleId:
           description: Identificador del usuario que crea la cita (GUID). Si se incluye, tomará precedencia sobre userWhoScheduleExternalId/ Identifier of the user creating the appointment (GUID). If included it will take precedence over userWhoScheduleExternalId
@@ -10020,7 +10025,7 @@ components:
           description: Define si el cliente requiere servicio de Valet. / Defines if the customer requires Valet service.
           type: boolean
         mobilityOptionId:
-          description: Identificador de la opción de movilidad elegida. Si se incluyen mobilityOptionId y mobilityOptionExternalId, tomará precedencia mobilityOptionId. / Identifier for the chosen mobility option. If both mobilityOptionId and mobilityOptionExternalId are included, mobilityOptionId takes precedence.
+          description: Identificador de la opción de movilidad elegida (GET /cm/mobilityOptions). Si se incluyen mobilityOptionId y mobilityOptionExternalId, tomará precedencia mobilityOptionId. Si no existe se responde 409. / Identifier for the chosen mobility option (GET /cm/mobilityOptions). If both mobilityOptionId and mobilityOptionExternalId are included, mobilityOptionId takes precedence. If it does not exist a 409 error is returned.
           type: integer
         mobilityOptionExternalId:
           description: Identificador externo de la opción de movilidad elegida; debe ser el valor externalId de GET /cm/mobilityOptions. Si el taller no tiene configurado ese identificador, se responde con error 400. / External identifier of the chosen mobility option; must be the externalId value from GET /cm/mobilityOptions. If the workshop does not have this identifier configured, a 400 error is returned.
@@ -10029,21 +10034,23 @@ components:
           minLength: 1
           maxLength: 50
           example: "GM-LOANER"
-      oneOf:
+        appointmentOriginId:
+          description: Origen de la cita (GUID de GET /cm/v1/appointmentOrigins). Si no existe en el taller se responde 400. / Appointment origin (GUID from GET /cm/v1/appointmentOrigins). If it does not exist in the workshop a 400 error is returned.
+          type: string
+          format: GUID
+        appointmentReasons:
+          description: Motivos de visita estándar. / Standard visit reasons.
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentReasonRequest'
+        customReasons:
+          description: Motivos de visita personalizables del taller. Solo se aceptan sin appointmentReasons si el taller tiene activos los motivos de visita personalizables. Cada motivo personalizable (con su detalle) se almacena como un motivo de la cita, igual que en la aplicación web de ClearMechanic, por lo que se le puede asignar un técnico y una cotización. / Workshop customizable visit reasons. Accepted without appointmentReasons only if the workshop has customizable visit reasons enabled. Each customizable reason (with its detail) is stored as an appointment reason, the same as in the ClearMechanic web app, so a technician and a quotation can be assigned to it.
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomReasonRequest'
+      anyOf:
         - required: [appointmentReasons]
-          properties:
-            appointmentReasons:
-              description: Lista de razones de cita predefinidas. / List of predefined appointment reasons.
-              type: array
-              items:
-                $ref: '#/components/schemas/AppointmentReasonRequest'
         - required: [customReasons]
-          properties:
-            customReasons:
-              description: Lista de razones personalizadas por el taller. Cada razón personalizada (con su detalle) se almacena como una razón de cita, igual que en la aplicación web de ClearMechanic, por lo que se le puede asignar un técnico y una cotización. / List of workshop-specific custom reasons. Each custom reason (with its detail) is stored as an appointment reason, the same as in the ClearMechanic web app, so a technician and a quotation can be assigned to it.
-              type: array
-              items:
-                $ref: '#/components/schemas/CustomReasonRequest'
     AppointmentCustomerRequest:
       type: object
       required:
@@ -10053,16 +10060,22 @@ components:
         firstName:
           description: Nombre del cliente. / Customer first name.
           type: string
+          minLength: 1
+          maxLength: 50
         lastName:
           description: Apellido del cliente. / Customer last name.
           type: string
+          maxLength: 50
         mobile:
-          description: Número de contacto móvil. / Mobile contact number.
+          description: Número de contacto móvil (7 a 12 caracteres). / Mobile contact number (7 to 12 characters).
           type: string
+          minLength: 7
+          maxLength: 12
         email:
           description: Correo electrónico de contacto. / Contact email address.
           type: string
           format: email
+          maxLength: 255
         taxIdentification:
           description: Número de identificación fiscal del cliente final (máximo 20 caracteres después de quitar espacios al inicio y al final). Opcional. Si se omite no se modifica; una cadena vacía o solo con espacios elimina el valor registrado. / Final customer tax identification number (maximum 20 characters after removing leading and trailing spaces). Optional. If omitted it is not changed; an empty or whitespace-only string removes the stored value.
           type: string
@@ -10097,21 +10110,28 @@ components:
         vin:
           description: Número de serie del vehículo (VIN). / Vehicle Identification Number (VIN).
           type: string
+          maxLength: 200
         licensePlate:
-          description: Número de placa. / License plate number.
+          description: Placas. / License plate number.
           type: string
+          maxLength: 200
         brand:
           description: Marca del vehículo. / Vehicle brand.
           type: string
+          maxLength: 200
         model:
           description: Modelo del vehículo. / Vehicle model.
           type: string
+          maxLength: 200
         year:
-          description: Año del vehículo. / Vehicle year.
+          description: Año del vehículo, 4 dígitos entre 1950 y el año siguiente al actual. / Vehicle year, 4 digits between 1950 and next year.
           type: string
+          pattern: '^\d{4}$'
+          example: "2025"
         color:
           description: Color del vehículo. / Vehicle color.
           type: string
+          maxLength: 200
       # Lógica de validación solicitada
       anyOf:
         - required: [vin]
@@ -10274,32 +10294,93 @@ components:
                 $ref: '#/components/schemas/AppointmentEstimateRequest'
     AppointmentReasonRequest:
       type: object
-      allOf:
-        - $ref: '#/components/schemas/AppointmentReasonEstimateFields'
       required:
         - appointmentReason
       properties:
         appointmentReason:
-          description: Nombre o descripción de la razón de cita estándar. / Standard appointment reason name or description.
+          description: Nombre del motivo de visita estándar. Se busca por nombre en el catálogo del taller; si no existe se agrega al catálogo. / Standard visit reason name. It is matched by name in the workshop catalog; if it does not exist it is added to the catalog.
           type: string
+        assignedTo:
+          description: Técnico asignado (GUID). Obligatorio en cada motivo si el taller tiene activa la opción "Agendar citas a técnicos" y no se envía technicianId / technicianExternalId / serviceAdvisorId / serviceAdvisorExternalId. / Assigned technician (GUID). Required on each reason if the workshop has "Schedule appointments to technicians" enabled and no technicianId / technicianExternalId / serviceAdvisorId / serviceAdvisorExternalId is sent.
+          type: string
+          format: uuid
+          nullable: true
+        quantity:
+          description: Cantidad general del motivo. / General quantity for the reason.
+          type: number
+          nullable: true
+        unitPrice:
+          description: Precio unitario general del motivo. / General unit price for the reason.
+          type: number
+          nullable: true
+        hours:
+          description: Horas de mano de obra generales del motivo. / General labor hours for the reason.
+          type: number
+          nullable: true
+        hourPrice:
+          description: Precio por hora general del motivo. / General labor price per hour for the reason.
+          type: number
+          nullable: true
+        estimates:
+          description: Cotizaciones del motivo; un arreglo vacío indica que no hay cotizaciones. / Estimates for the reason; an empty array means no estimates.
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentV2EstimateRequest'
+    AppointmentV2EstimateRequest:
+      type: object
+      description: Cotización de refacción, mano de obra o ambas; los campos que no aplican van nulos. / Estimate for a part, labor or both; fields that do not apply are null.
+      required:
+        - estimateName
+      properties:
+        estimateName:
+          description: Nombre de la refacción o mano de obra; no puede ir vacío. / Part or labor name; must not be empty.
+          type: string
+          minLength: 1
+        partId:
+          description: Identificador externo de la refacción. / Part external identifier.
+          type: string
+          nullable: true
+        quantity:
+          description: Cantidad de refacción. / Part quantity.
+          type: number
+          nullable: true
+        unitPrice:
+          description: Precio unitario de la refacción. / Part unit price.
+          type: number
+          nullable: true
+        hours:
+          description: Horas de mano de obra. / Labor hours.
+          type: number
+          nullable: true
+        hourPrice:
+          description: Precio por hora de mano de obra. / Labor price per hour.
+          type: number
+          nullable: true
     CustomReasonRequest:
       type: object
-      allOf:
-        - $ref: '#/components/schemas/AppointmentReasonEstimateFields'
+      description: >-
+        Motivo de visita personalizable: se identifica con customReasonId, customReasonExternalId o customReason (en ese orden). El detalle se identifica con customReasonDetailId, customReasonDetailExternalId o customReasonDetail, y es obligatorio si el motivo tiene paquetes asociados. Un valor que no existe en el taller responde 400. /
+        Customizable visit reason: identified by customReasonId, customReasonExternalId or customReason (in that order). The detail is identified by customReasonDetailId, customReasonDetailExternalId or customReasonDetail, and is required if the reason has associated packages. A value that does not exist in the workshop returns a 400 error.
       properties:
         customReasonId:
-          description: ID de la razón personalizada (GUID). / Custom reason ID (GUID).
+          description: ID del motivo de visita personalizable (GUID). / Customizable visit reason ID (GUID).
           type: string
           format: GUID
         customReasonExternalId:
-          description:  ID externo de la razón personalizada. / Custom reason external ID.
+          description: ID externo del motivo de visita personalizable. / Customizable visit reason external ID.
+          type: string
+        customReason:
+          description: Nombre del motivo de visita personalizable, tal como está en el catálogo del taller. / Customizable visit reason name, as in the workshop catalog.
           type: string
         customReasonDetailId:
-          description: ID del detalle de la razón (puede ser nulo). / Reason detail ID (can be null).
+          description: ID del detalle del motivo (puede ser nulo). / Reason detail ID (can be null).
           type: string
           nullable: true
         customReasonDetailExternalId:
-          description: ID externo del detalle de motivo de visita. / Custom reason detail external ID.
+          description: ID externo del detalle del motivo de visita. / Visit reason detail external ID.
+          type: string
+        customReasonDetail:
+          description: Nombre del detalle del motivo de visita, tal como está en el catálogo del taller. / Visit reason detail name, as in the workshop catalog.
           type: string
     AppointmentOrigin:
       type: object
@@ -10308,6 +10389,171 @@ components:
           description: Identificador del origen de la cita / Appointment origin ID.
         name:
           description: Nombre del origen de la cita / Appointment origin name.
+    PostAppointmentsV2CreatedResponse:
+      type: object
+      properties:
+        success:
+          description: Indica si la operación fue exitosa. / Indicates if the operation was successful.
+          type: boolean
+        message:
+          description: Mensaje descriptivo. / Descriptive message.
+          type: string
+        data:
+          $ref: '#/components/schemas/AppointmentV2Created'
+    AppointmentV2Created:
+      type: object
+      properties:
+        appointmentNumber:
+          description: Número de cita. / Appointment number.
+          type: string
+        withValetService:
+          description: Indica si la cita incluye servicio de valet. / Indicates if the appointment includes valet service.
+          type: boolean
+        status:
+          description: Estatus de la cita. / Appointment status.
+          type: string
+        customerId:
+          description: Identificador del cliente final. / Final customer identifier.
+          type: string
+          format: uuid
+        firstName:
+          description: Nombre del cliente final. / Final customer first name.
+          type: string
+        lastName:
+          description: Apellido del cliente final. / Final customer last name.
+          type: string
+          nullable: true
+        email:
+          description: Correo electrónico del cliente final. / Final customer email.
+          type: string
+          nullable: true
+        mobile:
+          description: Teléfono móvil del cliente final. / Final customer mobile phone.
+          type: string
+        taxId:
+          description: Identificación fiscal del cliente final. / Final customer tax identification.
+          type: string
+          nullable: true
+        vehicleId:
+          description: Identificador del vehículo. / Vehicle identifier.
+          type: string
+          format: uuid
+          nullable: true
+        model:
+          description: Modelo del vehículo. / Vehicle model.
+          type: string
+          nullable: true
+        brand:
+          description: Marca del vehículo. / Vehicle brand.
+          type: string
+          nullable: true
+        year:
+          description: Año del vehículo. / Vehicle year.
+          type: string
+          nullable: true
+        vin:
+          description: Número de serie del vehículo (VIN). / Vehicle Identification Number (VIN).
+          type: string
+          nullable: true
+        licensePlate:
+          description: Placas. / License plate number.
+          type: string
+          nullable: true
+        color:
+          description: Color del vehículo. / Vehicle color.
+          type: string
+          nullable: true
+        duration:
+          description: Duración en minutos. / Duration in minutes.
+          type: integer
+        startDate:
+          description: Fecha y hora de inicio, en la hora local del taller. / Start date and time, in the workshop's local time.
+          type: string
+          format: date-time
+        endDate:
+          description: Fecha y hora de fin (inicio + duración). / End date and time (start + duration).
+          type: string
+          format: date-time
+        deliveryDate:
+          description: Fecha y hora estimada de entrega. / Estimated delivery date and time.
+          type: string
+          format: date-time
+          nullable: true
+        observations:
+          description: Observaciones de la cita. / Appointment observations.
+          type: string
+          nullable: true
+        sendReminder:
+          description: El valor enviado en la solicitud. / The value sent in the request.
+          type: boolean
+          nullable: true
+        serviceAdvisorId:
+          description: Asesor de servicio o técnico asignado. / Assigned service advisor or technician.
+          type: string
+          format: uuid
+        userWhoScheduleId:
+          description: Usuario que agendó la cita. / User who scheduled the appointment.
+          type: string
+          format: uuid
+          nullable: true
+        mobilityOptionId:
+          description: Opción de movilidad. / Mobility option.
+          type: integer
+          nullable: true
+        appointmentReasons:
+          description: Motivos de visita de la cita con sus cotizaciones. / Appointment visit reasons with their estimates.
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentV2CreatedReason'
+        appointmentOrigin:
+          description: Origen de la cita. / Appointment origin.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AppointmentOrigin'
+        notesByType:
+          description: Notas de la cita, en el orden de la solicitud. / Appointment notes, in request order.
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentNoteByType'
+    AppointmentV2CreatedReason:
+      type: object
+      properties:
+        appointmentReasonId:
+          description: Identificador del motivo en la cita; se usa en DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}. / Identifier of the reason in the appointment; used by DELETE /cm/v1/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}.
+          type: string
+          format: uuid
+        appointmentReason:
+          description: Nombre del motivo de visita. / Visit reason name.
+          type: string
+        quantity:
+          description: Cantidad general. / General quantity.
+          type: number
+          nullable: true
+        unitPrice:
+          description: Precio unitario general. / General unit price.
+          type: number
+          nullable: true
+        hours:
+          description: Horas de mano de obra generales. / General labor hours.
+          type: number
+          nullable: true
+        hourPrice:
+          description: Precio por hora general. / General labor price per hour.
+          type: number
+          nullable: true
+        estimates:
+          description: Cotizaciones del motivo. / Reason estimates.
+          type: array
+          items:
+            allOf:
+              - type: object
+                properties:
+                  estimateId:
+                    description: Identificador de la cotización. / Estimate identifier.
+                    type: string
+                    format: uuid
+              - $ref: '#/components/schemas/AppointmentV2EstimateRequest'
     PostAppointmentsV2Response:
       type: object
       properties:
