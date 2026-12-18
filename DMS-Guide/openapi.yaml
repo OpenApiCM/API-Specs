@@ -3448,16 +3448,21 @@ paths:
         los usuarios de acuerdo a los valores proporcionados a través de los
         parámetros de la llamada. / When calling this resource, the information
         related to the users according to the request parameters will be
-        returned.
+        returned. Los parámetros role y name son opcionales y se pueden combinar; al enviar ambos, el usuario debe cumplir los dos criterios (AND). El parámetro name se compara contra el nombre del usuario (nombre y/o apellido). Una respuesta 404 con data vacío ([]) indica que ningún usuario coincide con los filtros. / The role and name parameters are optional and can be combined; when both are sent, a user must match both criteria (AND). The name parameter is matched against the user's name (first and/or last name). A 404 response with an empty data array ([]) means no users match the filters.
       parameters:
         - $ref: "#/components/parameters/OrganizationIdHeader"
         - name: role
-          description: Rol del usuario. / User's role.
+          description: Rol del usuario. Opcional; se puede combinar con name. / User's role. Optional; can be combined with name.
           in: query
           required: false
           schema:
             type: string
-            example: advisor
+            enum:
+              - ADVISOR
+              - TECHNICIAN
+              - APPOINTMENTS
+              - MANAGER
+            example: ADVISOR
         - name: name
           description: Nombre del usuario. / User's name.
           in: query
@@ -3471,7 +3476,7 @@ paths:
           content:
             application/json:
               examples:
-                Técnicos:
+                Usuarios:
                   value:
                     success: true
                     message: null
@@ -3552,7 +3557,12 @@ paths:
                         role:
                           description: Rol del usuario. / User's role.
                           type: string
-                          example: APPOINTMENTS, TECHNICIAN, ADVISOR, MANAGER
+                          enum:
+                            - ADVISOR
+                            - TECHNICIAN
+                            - APPOINTMENTS
+                            - MANAGER
+                          example: ADVISOR
         "400":
           $ref: "#/components/responses/400"
 
