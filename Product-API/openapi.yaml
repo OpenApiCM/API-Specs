@@ -2912,6 +2912,20 @@ paths:
                         nullable: true
                       uploadedByUserId:
                         type: integer
+                      assignedToUserUuid:
+                        type: string
+                        format: uuid
+                        nullable: true
+                      inChargeUserUuid:
+                        type: string
+                        format: uuid
+                        nullable: true
+                      uploadedByUserUuid:
+                        type: string
+                        format: uuid
+                        nullable: true
+                      hasSignatures:
+                        type: boolean
                       cmosAppointmentId:
                         type: string
                         nullable: true
@@ -3038,6 +3052,11 @@ paths:
                         type: string
                       inspectionItems:
                         $ref: '#/components/schemas/InspectionItem'
+                      signatures:
+                        type: array
+                        description: Firmas habilitadas y su estado de captura; no incluye contenido de imagen. / Enabled signatures and capture state; image content is not included.
+                        items:
+                          $ref: '#/components/schemas/OrderSignatureV2'
                       businessName:
                         type: string
                       documentType:
@@ -10915,6 +10934,25 @@ components:
           type: integer
           description: Identificador del usuario que cargó la orden. / ID of the user who uploaded the order.
           example: 2983
+        assignedToUserUuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID del usuario asignado, igual a `userId` de GET /cm/users. / Assigned user's UUID, matching `userId` from GET /cm/users.
+        inChargeUserUuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID del usuario responsable, igual a `userId` de GET /cm/users. / User in charge UUID, matching `userId` from GET /cm/users.
+        uploadedByUserUuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID del usuario que cargó la orden, igual a `userId` de GET /cm/users. / Uploader UUID, matching `userId` from GET /cm/users.
+        hasSignatures:
+          type: boolean
+          description: Indica si hay al menos una firma capturada, incluso si su espacio está deshabilitado actualmente. / Whether at least one signature has been captured, including signatures whose slot is currently disabled.
+          example: false
         cmosAppointmentId:
           type: integer
           nullable: true
@@ -11166,6 +11204,21 @@ components:
         - repairShopId
         - repairOrderKey
         - orderNumber
+    OrderSignatureV2:
+      type: object
+      description: Estado de captura de un espacio de firma habilitado. / Capture state of an enabled signature slot.
+      properties:
+        signatureKey:
+          type: string
+          description: Clave del espacio de firma. / Signature slot key.
+          example: delivery
+        name:
+          type: string
+          description: Nombre configurado para la firma. / Configured signature name.
+          example: Customer delivery
+        isSigned:
+          type: boolean
+          description: Indica si la firma fue capturada. / Whether the signature was captured.
     OrderType:
       type: object
       description: Tipo de orden asociado (por ejemplo, Servicio). / Associated order type (e.g. Service).
