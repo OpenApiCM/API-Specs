@@ -80,6 +80,8 @@ Se agrega nuevo recurso: `PUT /orders/{orderId}`.
 
 ## Product-API
 
+- **OA-2898 — `GET /topixInfo`:** consulta por VIN la fecha de venta y el fin de la garantía `VEHICLE` en JLR TOPIx. Se documentan los parámetros de consulta `vin`, `userid`, `orgId` y `acceptLanguage`. / Look up the sale date and `VEHICLE` warranty end date by VIN in JLR TOPIx. Documents the `vin`, `userid`, `orgId` and `acceptLanguage` query parameters.
+
 ### POST /cm/v2/appointments alineado con el código — 2026-12-17
 
 - **Contrato / Contract:** `POST /cm/v2/appointments` documentado según lo que validan open-api y el microservicio de citas. / Documented according to what open-api and the appointments microservice validate.

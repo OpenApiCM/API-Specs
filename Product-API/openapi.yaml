@@ -5750,6 +5750,114 @@ paths:
           $ref: '#/components/responses/404'
         "500":
           $ref: '#/components/responses/500'
+  /topixInfo:
+    get:
+      tags:
+        - Vehicles
+      summary: Consulta las fechas de venta y garantía de un vehículo en TOPIx. / Get vehicle sale and warranty dates from TOPIx.
+      operationId: getTopixInfo
+      description: |-
+        `GET /api/topixInfo` consulta la garantía de JLR por VIN. Envía los cuatro parámetros en la URL, no como encabezados. / `GET /api/topixInfo` looks up JLR warranty information by VIN. Send all four parameters in the query string, not as headers.
+      servers:
+        - url: /api
+      security:
+        - Authorization: []
+      parameters:
+        - name: vin
+          in: query
+          required: true
+          description: VIN del vehículo. / Vehicle identification number.
+          schema:
+            type: string
+            minLength: 17
+            maxLength: 17
+          example: SAJWA0ES7EMV12345
+        - name: userid
+          in: query
+          required: true
+          description: ID de usuario de la biblioteca maestra en mayúsculas. / Uppercase user ID from the master library.
+          schema:
+            type: string
+          example: JSMITH
+        - name: orgId
+          in: query
+          required: true
+          description: ID de organización de la biblioteca maestra. / Organization ID from the master library.
+          schema:
+            type: string
+          example: ORG123
+        - name: acceptLanguage
+          in: query
+          required: true
+          description: Idioma configurado en la biblioteca maestra. / Locale configured in the master library.
+          schema:
+            type: string
+            pattern: '^[a-zA-Z]{2}-[a-zA-Z]{2}$'
+          example: es-MX
+      responses:
+        '200':
+          description: |-
+            Las fechas ausentes, vacías, inválidas o iguales a `9999-12-31` se devuelven como `null`. Solo la póliza `VEHICLE` determina el fin de la garantía. Si no existe, `warrantyEndDate` es `null` y se conserva la fecha de venta. / Missing, empty or invalid dates and `9999-12-31` are returned as `null`. Only the `VEHICLE` policy determines the warranty end date. Without it, `warrantyEndDate` is `null` and the sale date is preserved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, message, data]
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    required: [soldDate, warrantyEndDate]
+                    properties:
+                      soldDate:
+                        type: string
+                        format: date
+                        nullable: true
+                      warrantyEndDate:
+                        type: string
+                        format: date
+                        nullable: true
+              example:
+                success: true
+                message: TOPIx info retrieved successfully.
+                data:
+                  soldDate: '2021-02-12'
+                  warrantyEndDate: '2024-02-11'
+        '400':
+          description: Parámetros faltantes o inválidos. / Missing or invalid parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          description: Vehículo no encontrado en TOPIx. / Vehicle not found in TOPIx.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                success: false
+                message: There was no match for the resource you're looking for.
+                data: []
+        '500':
+          description: Fallo de autenticación con JLR, error de integración o tiempo de espera agotado. / JLR authentication failure, integration error or timeout.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - type: object
+                    properties:
+                      requestId:
+                        type: string
+                        format: uuid
   /cm/vehicles/{vehicleId}/vehicleOwner:
     put:
       tags:
