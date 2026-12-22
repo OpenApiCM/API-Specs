@@ -872,6 +872,59 @@ paths:
           $ref: '#/components/responses/404'
         "500":
           $ref: '#/components/responses/500'
+  /cm/v2/appointments/{appointmentNumber}:
+    patch:
+      tags: [Appointments]
+      summary: Actualiza una cita sin modificar sus motivos. / Updates an appointment without modifying its reasons.
+      operationId: updateAppointmentV2
+      description: |-
+        Actualiza solo los campos permitidos de la cita. `appointmentReasons` y `customReasons` no se aceptan, ni siquiera como null o arreglos vacíos; use POST o DELETE en los endpoints de motivos de cita. / Updates only the permitted appointment fields. `appointmentReasons` and `customReasons` are not accepted, including null or empty arrays; use POST or DELETE on the appointment-reason endpoints.
+      security:
+        - Authorization: []
+      parameters:
+        - $ref: '#/components/parameters/AppointmentNumberPath'
+        - $ref: '#/components/parameters/WorkshopIdQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customerId: { type: string, format: GUID }
+                vehicleId: { type: string, format: GUID }
+                duration: { type: integer, minimum: 5 }
+                startDate:
+                  type: string
+                  format: YYYY-MM-DD[T]HH:MM:SS.000[Z]
+                deliveryDate:
+                  type: string
+                  format: YYYY-MM-DD[T]HH:MM:SS.000[Z]
+                observations: { type: string }
+                withValetService: { type: boolean }
+                serviceAdvisorId: { type: string, format: GUID }
+                technicianId: { type: string, format: GUID }
+                serviceAdvisorExternalId: { type: string, minLength: 1, example: "00123" }
+                technicianExternalId: { type: string, minLength: 1, example: "007" }
+                userWhoScheduleId: { type: string, format: GUID }
+                userWhoScheduleExternalId: { type: string, minLength: 1, example: "789" }
+                appointmentOriginId: { type: string, format: GUID }
+                mobilityOptionId: { type: integer, nullable: true }
+                mobilityOptionExternalId: { type: string, nullable: true, minLength: 1, maxLength: 50 }
+      responses:
+        "200":
+          description: Cita actualizada. / Appointment updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateAppointmentV2Response'
+        "400": { $ref: '#/components/responses/400' }
+        "401": { $ref: '#/components/responses/401' }
+        "403": { $ref: '#/components/responses/403' }
+        "404": { $ref: '#/components/responses/404' }
+        "409": { description: "Conflicto con el estado de la cita. / Conflict with the appointment state." }
+        "422": { $ref: '#/components/responses/422' }
+        "500": { $ref: '#/components/responses/500' }
   /cm/appointments/{appointmentNumber}/appointmentReasons/{appointmentReasonId}:
     patch:
       tags: [Appointment Reason Estimates]
@@ -11499,6 +11552,58 @@ components:
           description: "Indica si la cita fue eliminada. / Whether the appointment was deleted."
           example: false
  
+    UpdateAppointmentV2Data:
+      type: object
+      description: "Cita actualizada, tal como la devuelve el backend. / Updated appointment as returned by the backend."
+      properties:
+        appointmentNumber: { type: string }
+        appointmentOrigin: { type: string }
+        appointmentOriginId: { type: string, format: uuid }
+        withValetService: { type: boolean }
+        status: { type: string }
+        customerId: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        mobile: { type: string }
+        taxId: { type: string }
+        vehicleId: { type: string, format: uuid }
+        model: { type: string }
+        brand: { type: string }
+        year: { type: integer }
+        vin: { type: string }
+        licensePlate: { type: string }
+        color: { type: string }
+        duration: { type: integer }
+        startDate: { type: string, format: date-time }
+        deliveryDate: { type: string, format: date-time }
+        observations: { type: string }
+        sendReminder: { type: boolean }
+        serviceAdvisor: { type: string }
+        serviceAdvisorId: { type: string, format: uuid }
+        userWhoSchedule: { type: string }
+        userWhoScheduleId: { type: string, format: uuid }
+        appointmentReasons:
+          type: array
+          description: "Motivos de la cita, sin modificar por este endpoint. / Appointment reasons, not modified by this endpoint."
+          items:
+            type: object
+            required: [appointmentReasonId, appointmentReason]
+            properties:
+              appointmentReasonId: { type: string, format: uuid }
+              appointmentReason: { type: string }
+        notesByType:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentNoteByType'
+    UpdateAppointmentV2Response:
+      type: object
+      required: [success, message, data]
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data:
+          $ref: '#/components/schemas/UpdateAppointmentV2Data'
     AppointmentReason:
       type: object
       description: "Motivo de la cita. / Appointment reason."
